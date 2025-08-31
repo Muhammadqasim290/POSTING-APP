@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posting App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F5F7FA 0%, #C3CFE2 100%); /* White to soft blue gradient */
+            color: #1E3A8A; /* Dark blue text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .header {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            width: 90%;
+            margin: 20px 0;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .new-post {
+            background: rgba(255, 255, 255, 0.95); /* Slightly transparent white */
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(30, 58, 138, 0.2);
+        }
+        .new-post input, .new-post textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: rgba(195, 207, 226, 0.3); /* Light blue input background */
+            color: #1E3A8A;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            transition: background 0.3s;
+        }
+        .new-post input:focus, .new-post textarea:focus {
+            background: rgba(195, 207, 226, 0.5);
+            outline: none;
+        }
+        .new-post textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .new-post button, .post button {
+            background: #3B82F6; /* Vibrant blue button */
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .new-post button:hover, .post button:hover {
+            background: #2563EB;
+            transform: translateY(-2px);
+        }
+        .posts-container {
+            width: 100%;
+            max-width: 500px;
+        }
+        .post {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(30, 58, 138, 0.2);
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .post-header h3 {
+            margin: 0;
+            color: #1E3A8A; /* Dark blue for names */
+            font-size: 18px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+        .post-content {
+            margin: 10px 0;
+            font-size: 16px;
+            line-height: 1.6;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+        .post-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .post-actions span {
+            color: #1E3A8A;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+        .comments {
+            margin-top: 15px;
+        }
+        .comment {
+            background: rgba(195, 207, 226, 0.2);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            border-left: 3px solid #3B82F6;
+        }
+        .comment span {
+            color: #1E3A8A;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+        .add-comment {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .add-comment input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(195, 207, 226, 0.3);
+            color: #1E3A8A;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+        .add-comment input:focus {
+            background: rgba(195, 207, 226, 0.5);
+            outline: none;
+        }
+        @media (max-width: 480px) {
+            .new-post, .post {
+                padding: 15px;
+            }
+            .new-post button, .post button {
+                padding: 10px 20px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Posting App</h1>
+    </div>
+    <div class="container">
+        <div class="new-post">
+            <input type="text" id="nameInput" placeholder="Your Name (optional)">
+            <textarea id="contentInput" placeholder="What's on your mind?"></textarea>
+            <button onclick="addPost()">Post</button>
+        </div>
+        <div class="posts-container" id="postsContainer"></div>
+    </div>
+
+    <script>
+        const randomNames = ['Jack', 'Luna', 'Anonymous', 'Mystery', 'Shadow', 'Echo', 'Phantom'];
+        let posts = [];
+
+        function addPost() {
+            const nameInput = document.getElementById('nameInput');
+            const contentInput = document.getElementById('contentInput');
+            const name = nameInput.value.trim() || randomNames[Math.floor(Math.random() * randomNames.length)];
+            const content = contentInput.value.trim();
+
+            if (!content) {
+                alert('Post content cannot be empty!');
+                return;
+            }
+
+            const post = {
+                id: Date.now(),
+                name,
+                content,
+                likes: 0,
+                comments: []
+            };
+
+            posts.unshift(post);
+            nameInput.value = '';
+            contentInput.value = '';
+            renderPosts();
+        }
+
+        function likePost(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.likes++;
+                renderPosts();
+            }
+        }
+
+        function addComment(postId) {
+            const nameInput = document.getElementById(`commentName-${postId}`);
+            const contentInput = document.getElementById(`commentContent-${postId}`);
+            const name = nameInput.value.trim() || randomNames[Math.floor(Math.random() * randomNames.length)];
+            const content = contentInput.value.trim();
+
+            if (!content) {
+                alert('Comment cannot be empty!');
+                return;
+            }
+
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({ name, content });
+                nameInput.value = '';
+                contentInput.value = '';
+                renderPosts();
+            }
+        }
+
+        function renderPosts() {
+            const postsContainer = document.getElementById('postsContainer');
+            postsContainer.innerHTML = '';
+
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <h3>Posted by: ${post.name}</h3>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    <div class="post-actions">
+                        <button onclick="likePost(${post.id})">Like</button>
+                        <span>Likes: ${post.likes}</span>
+                    </div>
+                    <div class="comments">
+                        ${post.comments.map(c => `
+                            <div class="comment">
+                                <span>${c.name}:</span> ${c.content}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="add-comment">
+                        <input type="text" id="commentName-${post.id}" placeholder="Name (optional)">
+                        <input type="text" id="commentContent-${post.id}" placeholder="Add a comment...">
+                        <button onclick="addComment(${post.id})">Comment</button>
+                    </div>
+                `;
+                postsContainer.appendChild(postElement);
+            });
+        }
+    </script>
+</body>
+</html>
